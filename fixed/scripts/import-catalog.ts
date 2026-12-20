@@ -21,13 +21,26 @@ const CURRENCIES = new Set(["EUR", "CHF"]);
 const FIELDS = ["name", "gtin", "price", "currency", "url"] as const;
 type Field = (typeof FIELDS)[number];
 
-/** Header spellings we accept, compared after lowercasing and removing non-letters. */
+/**
+ * Header spellings we accept, compared after lowercasing and removing non-letters
+ * (so "Währung" is "wahrung"). Partners in Switzerland and Belgium export in
+ * German, Dutch and Italian as often as in French, so all four are listed.
+ */
 const HEADER_ALIASES: Record<Field, string[]> = {
-  name: ["name", "productname", "product", "title", "nom", "nomproduit", "nomduproduit", "produit", "libelle", "designation"],
-  gtin: ["gtin", "ean", "gtinean", "eangtin", "ean13", "gtin13", "barcode", "codebarre", "codebarres", "codeean"],
-  price: ["price", "prix", "prixttc"],
-  currency: ["currency", "devise", "monnaie"],
-  url: ["url", "link", "producturl", "lien", "urlproduit"],
+  name: [
+    "name", "productname", "product", "title",
+    "nom", "nomproduit", "nomduproduit", "produit", "libelle", "designation",
+    "produktname", "artikelname", "bezeichnung", "artikelbezeichnung",
+    "naam", "productnaam", "artikelnaam",
+    "nome", "nomeprodotto", "denominazione",
+  ],
+  gtin: [
+    "gtin", "ean", "gtinean", "eangtin", "ean13", "gtin13", "barcode", "codebarre", "codebarres", "codeean",
+    "eancode", "strichcode", "streepjescode", "codiceean", "codiceabarre",
+  ],
+  price: ["price", "prix", "prixttc", "preis", "verkaufspreis", "prijs", "verkoopprijs", "prezzo"],
+  currency: ["currency", "devise", "monnaie", "wahrung", "waehrung", "valuta", "munt"],
+  url: ["url", "link", "producturl", "lien", "urlproduit", "produkturl", "productlink", "produktlink"],
 };
 
 interface ProductRow {
