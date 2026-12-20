@@ -23,8 +23,8 @@ type Field = (typeof FIELDS)[number];
 
 /**
  * Header spellings we accept, compared after lowercasing and removing non-letters
- * (so "Währung" is "wahrung"). Partners in Switzerland and Belgium export in
- * German, Dutch and Italian as often as in French, so all four are listed.
+ * (so "Währung" is "wahrung"). Partners in Switzerland and Belgium can export
+ * German, Dutch or Italian column names, so all four languages are listed.
  */
 const HEADER_ALIASES: Record<Field, string[]> = {
   name: [
