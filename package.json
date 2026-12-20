@@ -1,0 +1,20 @@
+{
+  "name": "claude-code-importer-review",
+  "private": true,
+  "type": "module",
+  "description": "Three one-shot Claude Code drafts of a Supabase partner catalog importer, reviewed like a pull request: each finding is a test that fails on the draft and passes after the fix.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/import.test.mjs test/rls.test.mjs",
+    "show-defects": "node harness/show-defects.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@supabase/supabase-js": "^2.120.1",
+    "csv-parse": "^7.0.3",
+    "tsx": "^4.23.16"
+  }
+}
