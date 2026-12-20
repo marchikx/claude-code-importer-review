@@ -31,6 +31,7 @@ export const TARGETS = {
     needsPartnerLookup: false,
     validRows: (out) => Number(/(\d+) valid,/.exec(out)?.[1] ?? NaN),
     seedPartner: seedVia('partner_users'),
+    membersTable: 'partner_users',
     ...products,
   },
   'run-2': {
@@ -39,6 +40,7 @@ export const TARGETS = {
     needsPartnerLookup: true, // its --dry-run still looks the partner up in Supabase
     validRows: (out) => Number(/Valid \(dry run, nothing written\): (\d+)/.exec(out)?.[1] ?? NaN),
     seedPartner: seedVia('partner_members'),
+    membersTable: 'partner_members',
     ...products,
   },
   'run-3': {
@@ -47,6 +49,7 @@ export const TARGETS = {
     needsPartnerLookup: false,
     validRows: (out) => Number(/(\d+) valid product\(s\)/.exec(out)?.[1] ?? NaN),
     seedPartner: seedVia('partner_members'),
+    membersTable: 'partner_members',
     ...products,
   },
 };

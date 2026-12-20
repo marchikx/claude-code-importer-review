@@ -69,6 +69,20 @@ test('rls: a partner cannot move its row to another partner', async () => {
   assert.deepEqual((await priceOf(db, A)).sort(), ['12.99', '5.00']);
 });
 
+test('rls: a partner cannot delete another partner\'s product', async () => {
+  const db = await freshDb();
+  await asUser(db, A.user, `delete from public.products where partner_id = '${B.id}'`);
+  assert.deepEqual(await priceOf(db, B), ['14.90']);
+});
+
+test('rls: a partner user cannot add itself to another partner', async () => {
+  const db = await freshDb();
+  // supabase-js .insert() on the membership table from a partner session.
+  await asUser(db, A.user, `insert into public.${t.membersTable} (user_id, partner_id) values ('${A.user}', '${B.id}')`);
+  const rows = await asUser(db, A.user, 'select partner_id from public.products');
+  assert.deepEqual(rows.map((x) => x.partner_id), [A.id]);
+});
+
 test('rls: an anonymous visitor reads nothing', async () => {
   const db = await freshDb();
   const rows = await db.transaction(async (tx) => {
