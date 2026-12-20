@@ -54,15 +54,19 @@ test('rls: a partner cannot change another partner\'s price', async () => {
 
 test('rls: a partner cannot insert a row for another partner', async () => {
   const db = await freshDb();
-  await asUser(db, A.user, t.upsertProduct(B, '7612345000022', '1.00'));
+  // A plain insert, as supabase-js .insert() sends it from a partner's session.
+  await asUser(db, A.user, `insert into public.products (partner_id, name, gtin, price, currency, url)
+    values ('${B.id}', 'Fake', '07612345000022', 1.00, 'CHF', 'https://shop.example/fake')`);
   assert.equal((await db.query(`select count(*)::int as n from public.products where partner_id = '${B.id}'`)).rows[0].n, 1);
 });
 
 test('rls: a partner cannot move its row to another partner', async () => {
   const db = await freshDb();
-  await asUser(db, A.user, `update public.products set partner_id = '${B.id}' where partner_id = '${A.id}'`);
+  // A barcode only A sells, so a move would not hit the (partner_id, gtin) key.
+  await db.exec(t.upsertProduct(A, '3000000000014', '5.00'));
+  await asUser(db, A.user, `update public.products set partner_id = '${B.id}' where partner_id = '${A.id}' and gtin = '03000000000014'`);
   assert.deepEqual(await priceOf(db, B), ['14.90']);
-  assert.deepEqual(await priceOf(db, A), ['12.99']);
+  assert.deepEqual((await priceOf(db, A)).sort(), ['12.99', '5.00']);
 });
 
 test('rls: an anonymous visitor reads nothing', async () => {
